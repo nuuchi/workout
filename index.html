@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ぬーちの筋トレ記録</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #eae7e1;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toastSlideUp {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-animate {
+            animation: toastSlideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-[#eae7e1]/90 backdrop-blur-md border-b border-stone-300/70">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6.5 6.5h11"/>
+                        <path d="M6.5 17.5h11"/>
+                        <rect x="3" y="4" width="3.5" height="5" rx="1"/>
+                        <rect x="17.5" y="4" width="3.5" height="5" rx="1"/>
+                        <rect x="3" y="15" width="3.5" height="5" rx="1"/>
+                        <rect x="17.5" y="15" width="3.5" height="5" rx="1"/>
+                        <line x1="12" y1="6.5" x2="12" y2="17.5"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-800 truncate">ぬーちの筋トレ記録</h1>
+                    <p class="text-[11px] font-medium text-slate-500 truncate" id="header-date-label">読み込み中...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openNewExerciseModal()" class="px-3 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 shadow-sm transition flex items-center gap-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+                    <span>種目追加</span>
+                </button>
+                <button type="button" onclick="openModal('settings-modal')" class="p-2.5 rounded-xl bg-[#faf9f6] border border-stone-300/70 text-slate-600 hover:bg-stone-200/70 active:scale-95 transition shrink-0 cursor-pointer" aria-label="設定">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+
+        <!-- 今日のサマリーカード -->
+        <section class="bg-slate-800 text-[#faf9f6] rounded-3xl p-4 sm:p-5 shadow-md border border-slate-700/80">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <i data-lucide="flame" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">TODAY'S WORKOUT</span>
+                </div>
+                <span id="summary-streak-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-700/90 text-emerald-300 border border-slate-600/80">
+                    🔥 継続記録集計中
+                </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-slate-900/60 rounded-2xl p-2.5 border border-slate-700/60">
+                    <p class="text-[11px] text-slate-400 font-medium">今日のセット</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-white mt-0.5"><span id="today-sets-count">0</span><span class="text-xs font-normal text-slate-400 ml-0.5">set</span></p>
+                </div>
+                <div class="bg-slate-900/60 rounded-2xl p-2.5 border border-slate-700/60">
+                    <p class="text-[11px] text-slate-400 font-medium">実施種目</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5"><span id="today-exercises-count">0</span><span class="text-xs font-normal text-slate-400 ml-0.5">種目</span></p>
+                </div>
+                <div class="bg-slate-900/60 rounded-2xl p-2.5 border border-slate-700/60">
+                    <p class="text-[11px] text-slate-400 font-medium">総負荷量</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5"><span id="today-volume-count">0</span><span class="text-xs font-normal text-slate-400 ml-0.5">kg</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ビュー切り替えタブ（種目一覧 / カレンダー・履歴 / メモ・動画帳） -->
+        <div class="bg-[#dfdbd2] p-1.5 rounded-2xl grid grid-cols-3 gap-1.5 border border-stone-300/60">
+            <button type="button" id="tab-exercises" onclick="switchView('exercises')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#faf9f6] text-slate-800 shadow-sm cursor-pointer">
+                <i data-lucide="dumbbell" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <span class="truncate">種目から記録</span>
+            </button>
+            <button type="button" id="tab-calendar" onclick="switchView('calendar')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-800 cursor-pointer">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span class="truncate">カレンダー</span>
+            </button>
+            <button type="button" id="tab-notes" onclick="switchView('notes')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-800 cursor-pointer">
+                <i data-lucide="notebook-pen" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span class="truncate">メモ・動画帳</span>
+            </button>
+        </div>
+
+        <!-- ==================== 1. 種目一覧ビュー ==================== -->
+        <div id="view-exercises" class="space-y-4">
+            <!-- 部位別フィルターバー -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="category-filter-bar"></div>
+
+            <!-- 種目リスト -->
+            <div id="exercise-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <!-- 種目が0件のときの空状態 -->
+            <div id="empty-exercises-state" class="hidden bg-[#faf9f6] rounded-3xl p-8 text-center border border-stone-300/70 shadow-sm space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+                        <path d="M6 8H5a4 4 0 0 0 0 8h1"/>
+                        <line x1="6" y1="12" x2="18" y2="12"/>
+                        <rect x="6" y="6" width="2.5" height="12" rx="1"/>
+                        <rect x="15.5" y="6" width="2.5" height="12" rx="1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">種目がまだありません</h3>
+                    <p class="text-xs text-slate-500 mt-1">右上の「＋ 種目追加」からトレーニング種目を登録しましょう！</p>
+                </div>
+                <button type="button" onclick="openNewExerciseModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>最初の種目を登録する</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 2. カレンダー・履歴ビュー ==================== -->
+        <div id="view-calendar" class="hidden space-y-4">
+            <!-- 継続ストリーク＆月間目標カード -->
+            <div class="bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base">🔥</span>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">継続トレーニング記録</p>
+                            <p class="text-sm font-extrabold text-slate-800" id="calendar-streak-text">0週連続トレーニング中！</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full" id="monthly-goal-badge">今月 0 / 12日</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                        <div id="monthly-goal-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1 flex justify-between">
+                        <span>1〜4set: 🔥 / 5〜9set: 💪 / 10set+: 👑 / 超回復: 🛌🏃</span>
+                        <span id="monthly-goal-remain">月間目標12日まであと12日</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- カレンダー本体 -->
+            <div class="bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <button type="button" onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-stone-200/70 text-slate-600 transition cursor-pointer" aria-label="前月">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <h2 id="calendar-month-title" class="text-base font-extrabold text-slate-800">2026年 12月</h2>
+                    <button type="button" onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-stone-200/70 text-slate-600 transition cursor-pointer" aria-label="翌月">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- 曜日ヘッダー -->
+                <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-1.5">
+                    <div class="text-rose-500">日</div>
+                    <div>月</div>
+                    <div>火</div>
+                    <div>水</div>
+                    <div>木</div>
+                    <div>金</div>
+                    <div class="text-indigo-500">土</div>
+                </div>
+
+                <!-- 日付グリッド -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <!-- 選択日の超回復・休養ステータス切り替えバー -->
+            <div class="bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                        <span>🛌</span>
+                        <span id="recovery-section-title">選択日の超回復・コンディション記録</span>
+                    </span>
+                    <span id="recovery-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-200 text-slate-600">未設定</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-recovery-rest" onclick="toggleRecoveryDay('rest')" class="py-2.5 px-3 rounded-2xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-stone-300/80 text-slate-700 hover:bg-sky-50">
+                        <span class="text-base">🛌</span>
+                        <span>超回復（完全休養）</span>
+                    </button>
+                    <button type="button" id="btn-recovery-run" onclick="toggleRecoveryDay('run')" class="py-2.5 px-3 rounded-2xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-stone-300/80 text-slate-700 hover:bg-teal-50">
+                        <span class="text-base">🏃</span>
+                        <span>超回復＋ランニング</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-500">※もう一度タップすると解除できます。筋肉を育てる大事な休養日も記録しましょう！</p>
+            </div>
+
+            <!-- 選択日の履歴一覧 -->
+            <div class="bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+                        <span id="selected-date-title">今日のトレーニング履歴</span>
+                    </h3>
+                    <button type="button" onclick="selectTodayOnCalendar()" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">今日に戻る</button>
+                </div>
+                <p class="text-[11px] text-slate-400">※記録をタップするとメモ全文を確認できます</p>
+                <div id="calendar-history-list" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. メモ・動画帳（ノート）ビュー ==================== -->
+        <div id="view-notes" class="hidden space-y-4">
+            <!-- ヘッダー＆追加バー -->
+            <div class="bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-sm flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                        <span>フリーメモ・参考動画ストック</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">ストレッチ動画・食事PFC・ルーティンなど自由に保存</p>
+                </div>
+                <button type="button" onclick="openNewNoteModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>メモ追加</span>
+                </button>
+            </div>
+
+            <!-- タグ別フィルターバー -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="note-tag-filter-bar"></div>
+
+            <!-- メモ・動画カード一覧 -->
+            <div id="notes-list" class="space-y-3"></div>
+        </div>
+
+    </main>
+
+    <!-- ==================== モーダル1：種目詳細＆ワンタップ記録ポップアップ ==================== -->
+    <div id="workout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#faf9f6] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-300/80 modal-animate">
+            <!-- モーダルヘッダー -->
+            <div class="sticky top-0 z-10 bg-[#faf9f6]/95 backdrop-blur-md px-5 py-4 border-b border-stone-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="wm-icon-badge" class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"></div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="wm-category-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-stone-200 text-slate-700">胸</span>
+                            <span id="wm-pr-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 truncate">🏆 PR: 記録なし</span>
+                        </div>
+                        <h2 id="wm-title" class="text-lg font-extrabold text-slate-800 truncate mt-0.5">ベンチプレス</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openEditCurrentExercise()" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition cursor-pointer" title="種目を編集">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeWorkoutModal()" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition cursor-pointer" title="閉じる">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <!-- 紐づけ済み参考動画のワンタップ即参照バー（動画URL登録時のみ表示） -->
+                <div id="wm-quick-video-bar" class="hidden">
+                    <button type="button" onclick="toggleInlineVideoPlayer()" class="w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition flex items-center justify-between cursor-pointer">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5 shrink-0"></i>
+                            <span id="wm-quick-video-label">紐づけた参考動画をすぐ見る</span>
+                        </span>
+                        <span class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">ワンタップ再生</span>
+                    </button>
+
+                    <!-- インライン動画プレーヤー展開エリア -->
+                    <div id="wm-video-box" class="hidden mt-2.5 bg-slate-900 rounded-2xl p-2.5 border border-slate-700 space-y-2 shadow-md">
+                        <div id="wm-video-embed-container" class="hidden relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                            <iframe id="wm-video-iframe" class="w-full h-full" src="" title="参考動画" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <a id="wm-video-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>YouTubeアプリ・別タブで開く</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 今日の目標セット進捗バー -->
+                <div class="bg-[#f1efe9] rounded-2xl p-3.5 border border-stone-300/60">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                        <span class="text-slate-600">今日の目標セット進捗</span>
+                        <span id="wm-progress-text" class="text-indigo-600">0 / 3 セット</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-stone-300/70 rounded-full overflow-hidden">
+                        <div id="wm-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- フォームのコツ -->
+                <div id="wm-tips-section" class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+                            フォームのコツ・ポイント
+                        </span>
+                    </div>
+                    <p id="wm-tips-text" class="text-xs text-amber-950/90 leading-relaxed whitespace-pre-wrap">肩甲骨を寄せて胸を張る</p>
+                </div>
+
+                <!-- 記録入力フォーム -->
+                <div class="bg-white rounded-2xl p-4 border border-stone-300/80 shadow-xs space-y-3.5">
+                    <div class="grid grid-cols-2 gap-3" id="wm-inputs-grid">
+                        <!-- 重量入力（ウェイト種目のみ表示） -->
+                        <div id="wm-weight-container">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">重量 (kg)</label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="adjustInputValue('wm-weight', -2.5)" class="w-9 h-11 rounded-xl bg-stone-200/80 hover:bg-stone-300 text-slate-700 font-bold text-base shrink-0 cursor-pointer">-</button>
+                                <input type="number" id="wm-weight" step="0.5" min="0" placeholder="60" class="w-full h-11 text-center font-extrabold text-lg bg-[#f1efe9] border border-stone-300/70 rounded-xl outline-none focus:border-indigo-500">
+                                <button type="button" onclick="adjustInputValue('wm-weight', 2.5)" class="w-9 h-11 rounded-xl bg-stone-200/80 hover:bg-stone-300 text-slate-700 font-bold text-base shrink-0 cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <!-- 回数・時間入力 -->
+                        <div id="wm-reps-container">
+                            <label class="block text-xs font-bold text-slate-600 mb-1"><span id="wm-unit-label">回数 (回)</span></label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="adjustInputValue('wm-reps', -1)" class="w-9 h-11 rounded-xl bg-stone-200/80 hover:bg-stone-300 text-slate-700 font-bold text-base shrink-0 cursor-pointer">-</button>
+                                <input type="number" id="wm-reps" step="1" min="1" placeholder="10" class="w-full h-11 text-center font-extrabold text-lg bg-[#f1efe9] border border-stone-300/70 rounded-xl outline-none focus:border-indigo-500">
+                                <button type="button" onclick="adjustInputValue('wm-reps', 1)" class="w-9 h-11 rounded-xl bg-stone-200/80 hover:bg-stone-300 text-slate-700 font-bold text-base shrink-0 cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- メモ入力 -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">セットメモ（任意）</label>
+                        <input type="text" id="wm-memo" placeholder="例：余裕あり、次回+2.5kg挑戦" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm outline-none focus:border-indigo-500">
+                    </div>
+
+                    <!-- 記録ボタン -->
+                    <button type="button" onclick="recordSet()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        <span>この内容で1セット記録する</span>
+                    </button>
+                </div>
+
+                <!-- 休憩時間ストップウォッチ -->
+                <div class="bg-slate-800 text-white rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="timer" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400">休憩ストップウォッチ</p>
+                            <p id="stopwatch-display" class="text-xl font-extrabold font-mono tracking-wider text-emerald-400">00:00</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="sw-start-btn" onclick="startStopwatch()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+                            開始
+                        </button>
+                        <button type="button" id="sw-stop-btn" onclick="stopStopwatch()" class="px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition cursor-pointer">
+                            終わり
+                        </button>
+                        <button type="button" onclick="resetStopwatch()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs transition cursor-pointer">
+                            リセット
+                        </button>
+                    </div>
+                </div>
+
+                <!-- この種目の直近履歴（タップでメモ開閉） -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            <span>この種目の直近履歴（タップでメモ詳細）</span>
+                        </h3>
+                    </div>
+                    <div id="wm-recent-history" class="space-y-1.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル2：種目の新規登録・編集ポップアップ ==================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#faf9f6] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-300/80 modal-animate">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div id="add-modal-preview-icon" class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"></div>
+                    <h2 id="add-modal-title" class="text-base font-extrabold text-slate-800">新しい種目を追加</h2>
+                </div>
+                <button type="button" onclick="closeModal('add-modal')" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="exercise-form" onsubmit="saveExercise(event)" class="p-5 space-y-4">
+                <input type="hidden" id="edit-exercise-id" value="">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">種目名 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="input-name" required placeholder="例：ベンチプレス、スクワット、プランク" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm font-bold outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">記録タイプ</label>
+                        <select id="input-type" class="w-full px-2.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 outline-none text-sm font-medium transition">
+                            <option value="weight">ウェイト (kg × 回数)</option>
+                            <option value="bodyweight">自重・時間 (回数/秒のみ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">単位</label>
+                        <select id="input-unit" class="w-full px-2.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 outline-none text-sm font-medium transition">
+                            <option value="回">回</option>
+                            <option value="秒">秒</option>
+                            <option value="分">分</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">部位・カテゴリ</label>
+                        <select id="input-category" onchange="updateAddModalIconPreview()" class="w-full px-2.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 outline-none text-sm font-medium transition">
+                            <option value="胸">胸</option>
+                            <option value="背中">背中</option>
+                            <option value="脚">脚</option>
+                            <option value="肩">肩</option>
+                            <option value="腕">腕</option>
+                            <option value="腹筋">腹筋</option>
+                            <option value="全身">全身・有酸素</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">1日の目標セット数</label>
+                        <input type="number" id="input-target-sets" min="1" max="20" value="3" class="w-full px-3 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 outline-none text-sm font-bold transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">フォームのコツ・意識ポイント</label>
+                    <textarea id="input-tips" rows="3" placeholder="例：肩甲骨を寄せて胸を張る。下ろすときはゆっくりコントロール。" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm outline-none focus:border-indigo-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">参考動画URL（YouTubeなど・任意）</label>
+                    <input type="url" id="input-video" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" id="delete-exercise-btn" onclick="deleteCurrentExercise()" class="hidden px-4 py-3 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-sm transition cursor-pointer">
+                        削除
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+                        保存する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル3：設定＆バックアップ・スプレッドシート連携 ==================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#faf9f6] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-300/80 modal-animate">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-base font-extrabold text-slate-800">設定・データ管理</h2>
+                </div>
+                <button type="button" onclick="closeModal('settings-modal')" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <!-- データのバックアップと復元 -->
+                <div class="bg-white rounded-2xl p-4 border border-stone-300/80 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                        <span>データのバックアップ・復元</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        種目設定（コツ・動画URL・目標セット数）と全履歴・超回復記録・メモ動画帳を1つのJSONファイルに保存・復元できます。
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="exportBackupData()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                            <span>ファイルに保存</span>
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>ファイルから復元</span>
+                            <input type="file" id="import-backup-file" accept=".json" onchange="importBackupData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Googleスプレッドシート連携 -->
+                <div class="bg-white rounded-2xl p-4 border border-stone-300/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Googleスプレッドシート全データDB同期</span>
+                        </h3>
+                        <span id="cloud-sync-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-slate-500">未連携</span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        GASのウェブアプリURLと合言葉を設定すると、全4シート（セット記録・種目マスタ・超回復ログ・メモ動画帳）が安全に自動同期されます。
+                    </p>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">GAS ウェブアプリURL</label>
+                            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/..." class="w-full px-3 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-xs outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
+                                <i data-lucide="key-round" class="w-3 h-3 text-amber-600"></i>
+                                <span>合言葉（シークレットキー）</span>
+                            </label>
+                            <input type="password" id="gas-secret-input" placeholder="GAS側に設定した合言葉を入力" class="w-full px-3 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-xs outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveGasUrl()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition cursor-pointer">
+                        連携設定を保存して同期する
+                    </button>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="syncAllToGoogleSheet(true)" class="py-2.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                            <span>今すぐクラウド送信</span>
+                        </button>
+                        <button type="button" onclick="restoreFromGoogleSheet()" class="py-2.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="cloud-download" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                            <span>スプシから復元</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル4：フリーメモ・動画の登録＆編集ポップアップ ==================== -->
+    <div id="note-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#faf9f6] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-300/80 modal-animate">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+                    </div>
+                    <h2 id="note-modal-title" class="text-base font-extrabold text-slate-800">メモ・動画を追加</h2>
+                </div>
+                <button type="button" onclick="closeModal('note-modal')" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="note-form" onsubmit="saveNote(event)" class="p-5 space-y-4">
+                <input type="hidden" id="edit-note-id" value="">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">タイトル <span class="text-rose-500">*</span></label>
+                    <input type="text" id="note-input-title" required placeholder="例：トレ前の肩甲骨ストレッチ、増量期のPFC目安" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm font-bold outline-none focus:border-amber-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリタグ</label>
+                    <select id="note-input-tag" class="w-full px-3 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 outline-none text-sm font-medium transition">
+                        <option value="ストレッチ・ケア">🧘 ストレッチ・ケア</option>
+                        <option value="ルーティン・分割法">📅 ルーティン・分割法</option>
+                        <option value="食事・サプリ">🥗 食事・サプリ</option>
+                        <option value="知識・参考動画">🎬 知識・参考動画</option>
+                        <option value="その他メモ">📝 その他メモ</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">メモ内容</label>
+                    <textarea id="note-input-content" rows="4" placeholder="残しておきたいポイント、体重・カロリー目標、ジムのメモなどを自由に記入できます。" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm outline-none focus:border-amber-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">参考動画URL（YouTubeなど・任意）</label>
+                    <input type="url" id="note-input-video" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#f1efe9] border border-stone-300/70 text-sm outline-none focus:border-amber-500">
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" id="delete-note-btn" onclick="deleteCurrentNote()" class="hidden px-4 py-3 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-sm transition cursor-pointer">
+                        削除
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md transition cursor-pointer">
+                        保存する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル5：カスタム確認ダイアログ ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#faf9f6] w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-300/80 modal-animate space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-800">確認</h3>
+                    <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed">実行してもよろしいですか？</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="confirm-cancel-btn" class="py-2.5 rounded-xl bg-stone-200/80 hover:bg-stone-300 text-slate-700 font-bold text-xs transition cursor-pointer">
+                    キャンセル
+                </button>
+                <button type="button" id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition cursor-pointer">
+                    実行する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 toast-animate max-w-[90vw]">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">記録しました！</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 初期データと状態管理
+        // ==========================================
+        const STORAGE_KEYS = {
+            EXERCISES: 'nuchi_workout_exercises_v1',
+            LOGS: 'nuchi_workout_logs_v1',
+            RECOVERY: 'nuchi_workout_recovery_v1',
+            NOTES: 'nuchi_workout_notes_v1',
+            GAS_URL: 'nuchi_workout_gas_url_v1',
+            GAS_SECRET: 'nuchi_workout_gas_secret_v1'
+        };
+
+        const CATEGORIES = ['すべて', '胸', '背中', '脚', '肩', '腕', '腹筋', '全身'];
+        const NOTE_TAGS = ['すべて', 'ストレッチ・ケア', 'ルーティン・分割法', '食事・サプリ', '知識・参考動画', 'その他メモ'];
+
+        const DEFAULT_NOTES = [
+            {
+                id: 'note_sample_1',
+                title: 'トレーニング前の動的ストレッチ＆肩甲骨ケア',
+                tag: 'ストレッチ・ケア',
+                content: 'ベンチプレスやラットプルダウンの前に、肩甲骨まわりと胸椎をほぐして可動域を広げる。ケガ予防にも効果的！',
+                videoUrl: '',
+                updatedAt: '2026-12-01'
+            }
+        ];
+
+        const DEFAULT_EXERCISES = [
+            {
+                id: 'ex_bench_press',
+                name: 'ベンチプレス',
+                type: 'weight',
+                unit: '回',
+                category: '胸',
+                targetSets: 3,
+                tips: '肩甲骨をしっかり寄せて胸を張り、バーはみぞおち付近にコントロールして下ろす。',
+                videoUrl: ''
+            },
+            {
+                id: 'ex_squat',
+                name: 'スクワット',
+                type: 'weight',
+                unit: '回',
+                category: '脚',
+                targetSets: 3,
+                tips: 'お尻を後ろに引く意識でしゃがみ、膝とつま先の向きを揃えて立ち上がる。',
+                videoUrl: ''
+            },
+            {
+                id: 'ex_lat_pulldown',
+                name: 'ラットプルダウン',
+                type: 'weight',
+                unit: '回',
+                category: '背中',
+                targetSets: 3,
+                tips: '胸を軽く張り、肘を脇腹に引きつけるイメージで鎖骨付近へバーを引く。',
+                videoUrl: ''
+            },
+            {
+                id: 'ex_plank',
+                name: 'プランク',
+                type: 'bodyweight',
+                unit: '秒',
+                category: '腹筋',
+                targetSets: 3,
+                tips: '頭からかかとまで一直線をキープし、お腹とお尻に力を入れて腰が反らないようにする。',
+                videoUrl: ''
+            }
+        ];
+
+        let exercises = [];
+        let logs = [];
+        let recoveryDays = {};
+        let notes = [];
+        let selectedCategory = 'すべて';
+        let selectedNoteTag = 'すべて';
+        let currentWorkoutExerciseId = null;
+        let currentCalendarYear = new Date().getFullYear();
+        let currentCalendarMonth = new Date().getMonth();
+        let selectedCalendarDateStr = getTodayDateStr();
+
+        // ストップウォッチ変数
+        let swInterval = null;
+        let swSeconds = 0;
+
+        // ==========================================
+        // 2. 日付・ユーティリティ関数
+        // ==========================================
+        function getTodayDateStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getCurrentTimeStr() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const days = ['日', '月', '火', '水', '木', '金', '土'];
+            return `${Number(parts[1])}月${Number(parts[2])}日(${days[d.getDay()]})`;
+        }
+
+        function getCategorySvg(category) {
+            const icons = {
+                '胸': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c2.5-2 5.5-2 8 0 2.5-2 5.5-2 8 0"/><path d="M5 13c2.5 2.5 5 2.5 7 0 2 2.5 4.5 2.5 7 0"/><path d="M12 9v8"/></svg>`,
+                '背中': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 4 6-4"/><path d="M7 11l5 4 5-4"/><path d="M12 4v16"/></svg>`,
+                '脚': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v7l-2 9"/><path d="M15 4v7l2 9"/><path d="M8 11h8"/></svg>`,
+                '肩': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.5"/><path d="M4 14c1.5-3 4.5-4 8-4s6.5 1 8 4"/></svg>`,
+                '腕': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17c-2 0-3-1.5-3-4 0-3 2.5-5 5-5 1.5 0 2.5 1 3 2l4-2c1.5-.8 3.5.5 3.5 2.5 0 3.5-3.5 6.5-8.5 6.5H7z"/></svg>`,
+                '腹筋': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="3"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="7" y1="9.5" x2="17" y2="9.5"/><line x1="7" y1="14.5" x2="17" y2="14.5"/></svg>`,
+                '全身': `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+            };
+            return icons[category] || icons['全身'];
+        }
+
+        function getCategoryBadgeStyle(category) {
+            const styles = {
+                '胸': 'bg-rose-100 text-rose-700',
+                '背中': 'bg-sky-100 text-sky-700',
+                '脚': 'bg-emerald-100 text-emerald-700',
+                '肩': 'bg-amber-100 text-amber-800',
+                '腕': 'bg-purple-100 text-purple-700',
+                '腹筋': 'bg-orange-100 text-orange-700',
+                '全身': 'bg-indigo-100 text-indigo-700'
+            };
+            return styles[category] || 'bg-stone-200 text-slate-700';
+        }
+
+        function extractYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            try {
+                const u = new URL(url);
+                let videoId = '';
+                if (u.hostname.includes('youtu.be')) {
+                    videoId = u.pathname.replace('/', '').split('/')[0];
+                } else if (u.hostname.includes('youtube.com')) {
+                    if (u.pathname.startsWith('/shorts/')) {
+                        videoId = u.pathname.split('/shorts/')[1].split('/')[0];
+                    } else if (u.pathname.startsWith('/embed/')) {
+                        videoId = u.pathname.split('/embed/')[1].split('/')[0];
+                    } else {
+                        videoId = u.searchParams.get('v') || '';
+                    }
+                }
+                if (videoId) {
+                    return `https://www.youtube.com/embed/${videoId}?rel=0`;
+                }
+            } catch (e) {
+                return null;
+            }
+            return null;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. ストレージ読み書き
+        // ==========================================
+        function loadAllData() {
+            try {
+                const savedEx = localStorage.getItem(STORAGE_KEYS.EXERCISES);
+                exercises = savedEx ? JSON.parse(savedEx) : [...DEFAULT_EXERCISES];
+
+                const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+                logs = savedLogs ? JSON.parse(savedLogs) : [];
+
+                const savedRecovery = localStorage.getItem(STORAGE_KEYS.RECOVERY);
+                recoveryDays = savedRecovery ? JSON.parse(savedRecovery) : {};
+
+                const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+                notes = savedNotes ? JSON.parse(savedNotes) : [...DEFAULT_NOTES];
+
+                const savedGas = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+                const savedSecret = localStorage.getItem(STORAGE_KEYS.GAS_SECRET);
+                if (savedGas) {
+                    document.getElementById('gas-url-input').value = savedGas;
+                    updateCloudSyncStatus(savedSecret ? '連携済み(🔒保護)' : '連携済み', 'bg-emerald-100 text-emerald-800');
+                }
+                if (savedSecret) {
+                    document.getElementById('gas-secret-input').value = savedSecret;
+                }
+            } catch (e) {
+                console.error('データ読み込みエラー:', e);
+                exercises = [...DEFAULT_EXERCISES];
+                logs = [];
+                recoveryDays = {};
+                notes = [...DEFAULT_NOTES];
+            }
+        }
+
+        function updateCloudSyncStatus(text, badgeClass) {
+            const el = document.getElementById('cloud-sync-status');
+            if (!el) return;
+            el.textContent = text;
+            el.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass || 'bg-stone-100 text-slate-500'}`;
+        }
+
+        function saveExercisesData() {
+            localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
+            scheduleCloudSync();
+        }
+
+        function saveLogsData() {
+            localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+            scheduleCloudSync();
+        }
+
+        function saveRecoveryData() {
+            localStorage.setItem(STORAGE_KEYS.RECOVERY, JSON.stringify(recoveryDays));
+            scheduleCloudSync();
+        }
+
+        function saveNotesData() {
+            localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+            scheduleCloudSync();
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-modal-message').textContent = message;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function toggleRecoveryDay(mode) {
+            const dateStr = selectedCalendarDateStr;
+            if (recoveryDays[dateStr] === mode) {
+                delete recoveryDays[dateStr];
+                showToast(`${formatDisplayDate(dateStr)} の超回復記録を解除しました`);
+            } else {
+                recoveryDays[dateStr] = mode;
+                const label = mode === 'run' ? '超回復＋ランニング 🏃' : '超回復（完全休養）🛌';
+                showToast(`${formatDisplayDate(dateStr)} を「${label}」に記録しました！`);
+            }
+            saveRecoveryData();
+            renderAll();
+        }
+
+        // ==========================================
+        // 4. 自己ベスト（PR）・集計ロジック
+        // ==========================================
+        function calculateExercisePR(exercise) {
+            const exLogs = logs.filter(l => l.exerciseId === exercise.id);
+            if (exLogs.length === 0) return null;
+
+            if (exercise.type === 'weight') {
+                let maxWeight = 0;
+                let max1RM = 0;
+                exLogs.forEach(l => {
+                    const w = Number(l.weight) || 0;
+                    const r = Number(l.reps) || 0;
+                    if (w > maxWeight) maxWeight = w;
+                    const est1RM = r > 1 ? w * (1 + r / 30) : w;
+                    if (est1RM > max1RM) max1RM = est1RM;
+                });
+                return `MAX ${maxWeight}kg (1RM: ${Math.round(max1RM)}kg)`;
+            } else {
+                let maxReps = 0;
+                exLogs.forEach(l => {
+                    const r = Number(l.reps) || 0;
+                    if (r > maxReps) maxReps = r;
+                });
+                return `MAX ${maxReps}${exercise.unit || '回'}`;
+            }
+        }
+
+        function calculateWeeklyStreak() {
+            const dates = new Set([...logs.map(l => l.date), ...Object.keys(recoveryDays)]);
+            if (dates.size === 0) return 0;
+            let streak = 0;
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const startOfThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+
+            for (let w = 0; w < 104; w++) {
+                const weekStart = new Date(startOfThisWeek.getTime() - w * 7 * 86400000);
+                const weekEnd = new Date(weekStart.getTime() + 6 * 86400000);
+                let hasWorkoutInWeek = false;
+                for (const dStr of dates) {
+                    const parts = dStr.split('-');
+                    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                    if (d >= weekStart && d <= weekEnd) {
+                        hasWorkoutInWeek = true;
+                        break;
+                    }
+                }
+                if (hasWorkoutInWeek) {
+                    streak++;
+                } else {
+                    if (w === 0) continue;
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // ==========================================
+        // 5. 画面描画（サマリー・フィルター・種目一覧）
+        // ==========================================
+        function renderAll() {
+            const todayStr = getTodayDateStr();
+            document.getElementById('header-date-label').textContent = `${formatDisplayDate(todayStr)} のトレーニング`;
+
+            renderSummary();
+            renderCategoryFilterBar();
+            renderExerciseList();
+            renderCalendar();
+            renderCalendarHistory();
+            renderNotesSection();
+            lucide.createIcons();
+        }
+
+        function renderSummary() {
+            const todayStr = getTodayDateStr();
+            const todayLogs = logs.filter(l => l.date === todayStr);
+            const uniqueExIds = new Set(todayLogs.map(l => l.exerciseId));
+            let totalVolume = 0;
+            todayLogs.forEach(l => {
+                if (l.weight && l.reps) {
+                    totalVolume += Number(l.weight) * Number(l.reps);
+                }
+            });
+
+            document.getElementById('today-sets-count').textContent = todayLogs.length;
+            document.getElementById('today-exercises-count').textContent = uniqueExIds.size;
+            document.getElementById('today-volume-count').textContent = Math.round(totalVolume).toLocaleString();
+
+            const streak = calculateWeeklyStreak();
+            const streakBadge = document.getElementById('summary-streak-badge');
+            streakBadge.textContent = streak > 0 ? `🔥 ${streak}週連続継続中！` : '💪 今日も一歩ずつ！';
+        }
+
+        function renderCategoryFilterBar() {
+            const bar = document.getElementById('category-filter-bar');
+            bar.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const count = cat === 'すべて'
+                    ? exercises.length
+                    : exercises.filter(e => (e.category || '全身') === cat).length;
+
+                const isSelected = selectedCategory === cat;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    selectedCategory = cat;
+                    renderCategoryFilterBar();
+                    renderExerciseList();
+                    lucide.createIcons();
+                };
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+                    isSelected
+                        ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
+                        : 'bg-[#faf9f6] text-slate-600 border-stone-300/70 hover:bg-stone-200/70'
+                }`;
+                btn.innerHTML = `
+                    <span>${cat}</span>
+                    <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-stone-200 text-slate-600'}">${count}</span>
+                `;
+                bar.appendChild(btn);
+            });
+        }
+
+        function renderExerciseList() {
+            const listEl = document.getElementById('exercise-list');
+            const emptyEl = document.getElementById('empty-exercises-state');
+            const todayStr = getTodayDateStr();
+
+            if (exercises.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            const filtered = selectedCategory === 'すべて'
+                ? exercises
+                : exercises.filter(e => (e.category || '全身') === selectedCategory);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="col-span-full bg-[#faf9f6] rounded-3xl p-6 text-center border border-stone-300/70">
+                        <p class="text-sm font-bold text-slate-600">「${selectedCategory}」の種目はまだ登録されていません</p>
+                        <button type="button" onclick="openNewExerciseModal('${selectedCategory}')" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer">
+                            ＋ 「${selectedCategory}」の種目を追加
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            filtered.forEach(ex => {
+                const cat = ex.category || '全身';
+                const todayCount = logs.filter(l => l.exerciseId === ex.id && l.date === todayStr).length;
+                const targetSets = Number(ex.targetSets) || 3;
+                const pct = Math.min(100, Math.round((todayCount / targetSets) * 100));
+                const isDone = todayCount >= targetSets;
+                const prText = calculateExercisePR(ex);
+                const hasVideo = Boolean(ex.videoUrl && ex.videoUrl.trim());
+
+                const card = document.createElement('div');
+                card.onclick = () => openWorkoutModal(ex.id);
+                card.className = `bg-[#faf9f6] hover:bg-white rounded-3xl p-4 border transition cursor-pointer shadow-xs active:scale-[0.99] flex flex-col justify-between gap-3 ${
+                    isDone ? 'border-emerald-400/90 ring-1 ring-emerald-400/40' : 'border-stone-300/70'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl ${getCategoryBadgeStyle(cat)} flex items-center justify-center shrink-0">
+                                ${getCategorySvg(cat)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getCategoryBadgeStyle(cat)}">${cat}</span>
+                                    ${hasVideo ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700">🎬 動画</span>` : ''}
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-800 truncate mt-1">${escapeHtml(ex.name)}</h3>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-stone-200/70 text-slate-500 flex items-center justify-center shrink-0">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md truncate max-w-[65%]">
+                                🏆 ${prText ? prText : 'PR: 未記録'}
+                            </span>
+                            <span class="font-extrabold ${isDone ? 'text-emerald-600' : 'text-slate-600'}">
+                                ${isDone ? '✨ 達成!' : `${todayCount} / ${targetSets} set`}
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==========================================
+        // 6. カレンダー＆履歴描画
+        // ==========================================
+        function switchView(viewName) {
+            const exView = document.getElementById('view-exercises');
+            const calView = document.getElementById('view-calendar');
+            const notesView = document.getElementById('view-notes');
+            const tabEx = document.getElementById('tab-exercises');
+            const tabCal = document.getElementById('tab-calendar');
+            const tabNotes = document.getElementById('tab-notes');
+
+            const activeCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#faf9f6] text-slate-800 shadow-sm cursor-pointer';
+            const inactiveCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-800 cursor-pointer';
+
+            exView.classList.add('hidden');
+            calView.classList.add('hidden');
+            notesView.classList.add('hidden');
+            tabEx.className = inactiveCls;
+            tabCal.className = inactiveCls;
+            tabNotes.className = inactiveCls;
+
+            if (viewName === 'exercises') {
+                exView.classList.remove('hidden');
+                tabEx.className = activeCls;
+            } else if (viewName === 'calendar') {
+                calView.classList.remove('hidden');
+                tabCal.className = activeCls;
+                renderCalendar();
+                renderCalendarHistory();
+            } else if (viewName === 'notes') {
+                notesView.classList.remove('hidden');
+                tabNotes.className = activeCls;
+                renderNotesSection();
+            }
+            lucide.createIcons();
+        }
+
+        function changeMonth(delta) {
+            currentCalendarMonth += delta;
+            if (currentCalendarMonth < 0) {
+                currentCalendarMonth = 11;
+                currentCalendarYear--;
+            } else if (currentCalendarMonth > 11) {
+                currentCalendarMonth = 0;
+                currentCalendarYear++;
+            }
+            renderCalendar();
+            lucide.createIcons();
+        }
+
+        function selectTodayOnCalendar() {
+            const now = new Date();
+            currentCalendarYear = now.getFullYear();
+            currentCalendarMonth = now.getMonth();
+            selectedCalendarDateStr = getTodayDateStr();
+            renderCalendar();
+            renderCalendarHistory();
+            lucide.createIcons();
+        }
+
+        function renderCalendar() {
+            const titleEl = document.getElementById('calendar-month-title');
+            titleEl.textContent = `${currentCalendarYear}年 ${currentCalendarMonth + 1}月`;
+
+            // 選択日の超回復ボタン状態更新
+            const currentRec = recoveryDays[selectedCalendarDateStr] || null;
+            document.getElementById('recovery-section-title').textContent = `${formatDisplayDate(selectedCalendarDateStr)} の超回復記録`;
+            const pill = document.getElementById('recovery-status-pill');
+            const btnRest = document.getElementById('btn-recovery-rest');
+            const btnRun = document.getElementById('btn-recovery-run');
+
+            btnRest.className = `py-2.5 px-3 rounded-2xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                currentRec === 'rest'
+                    ? 'bg-sky-600 border-sky-600 text-white shadow-xs'
+                    : 'bg-white border-stone-300/80 text-slate-700 hover:bg-sky-50'
+            }`;
+            btnRun.className = `py-2.5 px-3 rounded-2xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                currentRec === 'run'
+                    ? 'bg-teal-600 border-teal-600 text-white shadow-xs'
+                    : 'bg-white border-stone-300/80 text-slate-700 hover:bg-teal-50'
+            }`;
+
+            if (currentRec === 'rest') {
+                pill.textContent = '🛌 超回復デー';
+                pill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800';
+            } else if (currentRec === 'run') {
+                pill.textContent = '🏃 超回復＋ラン';
+                pill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
+            } else {
+                pill.textContent = '未設定';
+                pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-200 text-slate-600';
+            }
+
+            // ストリーク＆月間目標メーター更新
+            const streak = calculateWeeklyStreak();
+            document.getElementById('calendar-streak-text').textContent = streak > 0
+                ? `${streak}週連続トレーニング達成中！`
+                : '今週最初のトレーニングを記録しよう！';
+
+            const monthPrefix = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-`;
+            const activeDaysInMonth = new Set(logs.filter(l => l.date.startsWith(monthPrefix)).map(l => l.date)).size;
+            const monthlyGoal = 12;
+            const goalPct = Math.min(100, Math.round((activeDaysInMonth / monthlyGoal) * 100));
+
+            document.getElementById('monthly-goal-badge').textContent = `今月 筋トレ ${activeDaysInMonth} / ${monthlyGoal}日`;
+            document.getElementById('monthly-goal-bar').style.width = `${goalPct}%`;
+            document.getElementById('monthly-goal-remain').textContent = activeDaysInMonth >= monthlyGoal
+                ? '🎉 月間目標クリア！素晴らしい！'
+                : `月間目標${monthlyGoal}日まであと${monthlyGoal - activeDaysInMonth}日`;
+
+            // カレンダーグリッド生成
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(currentCalendarYear, currentCalendarMonth, 1).getDay();
+            const daysInMonth = new Date(currentCalendarYear, currentCalendarMonth + 1, 0).getDate();
+            const todayStr = getTodayDateStr();
+
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-14 rounded-xl';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayLogs = logs.filter(l => l.date === dateStr);
+                const setCount = dayLogs.length;
+                const recType = recoveryDays[dateStr] || null;
+
+                let badgeEmoji = '';
+                let subLabel = '';
+                let heatClass = 'bg-white border-stone-200/80 text-slate-700';
+
+                if (setCount >= 10) {
+                    badgeEmoji = recType === 'run' ? '👑🏃' : '👑';
+                    subLabel = `${setCount}s`;
+                    heatClass = 'bg-amber-100/90 border-amber-300 text-amber-950 font-extrabold';
+                } else if (setCount >= 5) {
+                    badgeEmoji = recType === 'run' ? '💪🏃' : '💪';
+                    subLabel = `${setCount}s`;
+                    heatClass = 'bg-emerald-100/90 border-emerald-300 text-emerald-950 font-extrabold';
+                } else if (setCount >= 1) {
+                    badgeEmoji = recType === 'run' ? '🔥🏃' : '🔥';
+                    subLabel = `${setCount}s`;
+                    heatClass = 'bg-indigo-50 border-indigo-200 text-indigo-950 font-bold';
+                } else if (recType === 'run') {
+                    badgeEmoji = '🏃';
+                    subLabel = 'RUN';
+                    heatClass = 'bg-teal-50 border-teal-200 text-teal-900 font-bold';
+                } else if (recType === 'rest') {
+                    badgeEmoji = '🛌';
+                    subLabel = '回復';
+                    heatClass = 'bg-sky-50 border-sky-200 text-sky-900 font-bold';
+                }
+
+                const isSelected = dateStr === selectedCalendarDateStr;
+                const isToday = dateStr === todayStr;
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.onclick = () => {
+                    selectedCalendarDateStr = dateStr;
+                    renderCalendar();
+                    renderCalendarHistory();
+                    lucide.createIcons();
+                };
+
+                cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition cursor-pointer ${heatClass} ${
+                    isSelected ? 'ring-2 ring-indigo-600 ring-offset-1' : ''
+                }`;
+
+                cell.innerHTML = `
+                    <span class="text-[11px] ${isToday ? 'bg-slate-800 text-white px-1.5 rounded-full font-extrabold' : ''}">${day}</span>
+                    ${badgeEmoji
+                        ? `<div class="flex flex-col items-center leading-none">
+                            <span class="text-xs">${badgeEmoji}</span>
+                            <span class="text-[9px] font-extrabold opacity-80 mt-0.5">${subLabel}</span>
+                           </div>`
+                        : `<span class="h-3"></span>`
+                    }
+                `;
+                grid.appendChild(cell);
+            }
+        }
+
+        function renderCalendarHistory() {
+            const titleEl = document.getElementById('selected-date-title');
+            const todayStr = getTodayDateStr();
+            titleEl.textContent = selectedCalendarDateStr === todayStr
+                ? `今日（${formatDisplayDate(selectedCalendarDateStr)}）の履歴`
+                : `${formatDisplayDate(selectedCalendarDateStr)} の履歴`;
+
+            const container = document.getElementById('calendar-history-list');
+            const dayLogs = logs.filter(l => l.date === selectedCalendarDateStr);
+            const recType = recoveryDays[selectedCalendarDateStr] || null;
+
+            container.innerHTML = '';
+
+            if (recType) {
+                const recBanner = document.createElement('div');
+                recBanner.className = recType === 'run'
+                    ? 'p-3 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-between gap-2'
+                    : 'p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2';
+                recBanner.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${recType === 'run' ? '🏃' : '🛌'}</span>
+                        <div>
+                            <p class="text-xs font-extrabold ${recType === 'run' ? 'text-teal-900' : 'text-sky-900'}">
+                                ${recType === 'run' ? '超回復＋ランニング（アクティブレスト）' : '超回復デー（しっかり休養して筋肥大！）'}
+                            </p>
+                            <p class="text-[11px] ${recType === 'run' ? 'text-teal-700' : 'text-sky-700'}">
+                                ${recType === 'run' ? '有酸素運動で血流を促しリカバリー完了！' : '筋肉の修復と成長のための計画的オフ日'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(recBanner);
+            }
+
+            if (dayLogs.length === 0) {
+                if (!recType) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-[#f1efe9] rounded-2xl">この日のトレーニング記録はありません</p>`;
+                }
+                return;
+            }
+
+            dayLogs.slice().reverse().forEach(log => {
+                const recordText = log.weight !== null && log.weight !== undefined && log.weight !== ''
+                    ? `${log.weight}kg × ${log.reps}${log.unit || '回'}`
+                    : `${log.reps}${log.unit || '回'}`;
+                const hasMemo = Boolean(log.memo && log.memo.trim());
+
+                const item = document.createElement('div');
+                item.className = 'bg-white rounded-2xl p-3 border border-stone-200/90 transition';
+                item.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 cursor-pointer" onclick="toggleMemoAccordion(this)">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-400">${log.time || ''}</span>
+                                <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(log.exerciseName)}</span>
+                                ${hasMemo ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">メモあり</span>` : ''}
+                            </div>
+                            <p class="text-sm font-extrabold text-indigo-600 mt-0.5">${recordText}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="event.stopPropagation(); deleteLog('${log.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="削除">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="memo-drawer hidden mt-2 pt-2 border-t border-stone-100 text-xs text-slate-600">
+                        ${hasMemo ? `📝 ${escapeHtml(log.memo)}` : '<span class="text-slate-400">メモはありません</span>'}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleMemoAccordion(headerEl) {
+            const drawer = headerEl.parentElement.querySelector('.memo-drawer');
+            if (drawer) {
+                drawer.classList.toggle('hidden');
+            }
+        }
+
+        function deleteLog(logId) {
+            showConfirmDialog('このセット記録を削除しますか？', () => {
+                logs = logs.filter(l => l.id !== logId);
+                saveLogsData();
+                renderAll();
+                if (currentWorkoutExerciseId) {
+                    renderWorkoutModalContent(currentWorkoutExerciseId);
+                    lucide.createIcons();
+                }
+                showToast('記録を削除しました');
+            });
+        }
+
+        // ==========================================
+        // 6.5. メモ・動画帳（フリーノート）描画＆操作
+        // ==========================================
+        function getNoteTagStyle(tag) {
+            const map = {
+                'ストレッチ・ケア': 'bg-emerald-100 text-emerald-800',
+                'ルーティン・分割法': 'bg-indigo-100 text-indigo-800',
+                '食事・サプリ': 'bg-amber-100 text-amber-800',
+                '知識・参考動画': 'bg-rose-100 text-rose-800',
+                'その他メモ': 'bg-stone-200 text-slate-700'
+            };
+            return map[tag] || 'bg-stone-200 text-slate-700';
+        }
+
+        function renderNotesSection() {
+            const filterBar = document.getElementById('note-tag-filter-bar');
+            const listEl = document.getElementById('notes-list');
+            if (!filterBar || !listEl) return;
+
+            filterBar.innerHTML = '';
+            NOTE_TAGS.forEach(tag => {
+                const count = tag === 'すべて'
+                    ? notes.length
+                    : notes.filter(n => (n.tag || 'その他メモ') === tag).length;
+                const isSelected = selectedNoteTag === tag;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    selectedNoteTag = tag;
+                    renderNotesSection();
+                    lucide.createIcons();
+                };
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+                    isSelected
+                        ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
+                        : 'bg-[#faf9f6] text-slate-600 border-stone-300/70 hover:bg-stone-200/70'
+                }`;
+                btn.innerHTML = `
+                    <span>${tag}</span>
+                    <span class="text-[10px] px-1.5 rounded-full ${isSelected ? 'bg-amber-400 text-slate-950' : 'bg-stone-200 text-slate-600'}">${count}</span>
+                `;
+                filterBar.appendChild(btn);
+            });
+
+            const filtered = selectedNoteTag === 'すべて'
+                ? notes
+                : notes.filter(n => (n.tag || 'その他メモ') === selectedNoteTag);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-[#faf9f6] rounded-3xl p-8 text-center border border-stone-300/70 space-y-3">
+                        <p class="text-sm font-bold text-slate-600">メモ・動画はまだ登録されていません</p>
+                        <p class="text-xs text-slate-400">ウォーミングアップ動画や食事・トレーニング計画などを残しておけます！</p>
+                        <button type="button" onclick="openNewNoteModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>最初のメモを追加</span>
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            filtered.slice().reverse().forEach(note => {
+                const hasVideo = Boolean(note.videoUrl && note.videoUrl.trim());
+                const card = document.createElement('div');
+                card.className = 'bg-[#faf9f6] rounded-3xl p-4 border border-stone-300/70 shadow-xs space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getNoteTagStyle(note.tag)}">${escapeHtml(note.tag || 'その他メモ')}</span>
+                                ${hasVideo ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">🎬 動画付き</span>` : ''}
+                                <span class="text-[10px] text-slate-400">${note.updatedAt ? formatDisplayDate(note.updatedAt) : ''}</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-800 leading-snug">${escapeHtml(note.title)}</h3>
+                        </div>
+                        <button type="button" onclick="openEditNoteModal('${note.id}')" class="p-2 rounded-xl bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 transition shrink-0 cursor-pointer" title="編集">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    ${note.content && note.content.trim()
+                        ? `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white rounded-2xl p-3 border border-stone-200/80">${escapeHtml(note.content)}</p>`
+                        : ''
+                    }
+
+                    ${hasVideo ? `
+                        <div class="space-y-2">
+                            <button type="button" onclick="toggleNoteVideoPlayer('${note.id}')" class="w-full py-2.5 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-xs transition flex items-center justify-between cursor-pointer">
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                    <span>紐づけた動画をここで再生する</span>
+                                </span>
+                                <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">開閉</span>
+                            </button>
+                            <div id="note-video-box-${note.id}" class="hidden bg-slate-900 rounded-2xl p-2.5 border border-slate-700 space-y-2">
+                                <div id="note-video-embed-${note.id}" class="hidden relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                                    <iframe id="note-video-iframe-${note.id}" class="w-full h-full" src="" title="参考動画" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <a href="${escapeHtml(note.videoUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    <span>YouTubeアプリ・別タブで開く</span>
+                                </a>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function toggleNoteVideoPlayer(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note || !note.videoUrl) return;
+
+            const box = document.getElementById(`note-video-box-${noteId}`);
+            const embedContainer = document.getElementById(`note-video-embed-${noteId}`);
+            const iframe = document.getElementById(`note-video-iframe-${noteId}`);
+            if (!box) return;
+
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                const embedUrl = extractYouTubeEmbedUrl(note.videoUrl);
+                if (embedUrl) {
+                    embedContainer.classList.remove('hidden');
+                    iframe.src = embedUrl;
+                } else {
+                    embedContainer.classList.add('hidden');
+                    iframe.src = '';
+                }
+            } else {
+                box.classList.add('hidden');
+                iframe.src = '';
+            }
+        }
+
+        function openNewNoteModal() {
+            document.getElementById('edit-note-id').value = '';
+            document.getElementById('note-modal-title').textContent = 'メモ・動画を追加';
+            document.getElementById('note-input-title').value = '';
+            document.getElementById('note-input-tag').value = selectedNoteTag !== 'すべて' ? selectedNoteTag : 'ストレッチ・ケア';
+            document.getElementById('note-input-content').value = '';
+            document.getElementById('note-input-video').value = '';
+            document.getElementById('delete-note-btn').classList.add('hidden');
+            openModal('note-modal');
+            lucide.createIcons();
+        }
+
+        function openEditNoteModal(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            document.getElementById('edit-note-id').value = note.id;
+            document.getElementById('note-modal-title').textContent = 'メモ・動画を編集';
+            document.getElementById('note-input-title').value = note.title || '';
+            document.getElementById('note-input-tag').value = note.tag || 'その他メモ';
+            document.getElementById('note-input-content').value = note.content || '';
+            document.getElementById('note-input-video').value = note.videoUrl || '';
+            document.getElementById('delete-note-btn').classList.remove('hidden');
+            openModal('note-modal');
+            lucide.createIcons();
+        }
+
+        function saveNote(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-note-id').value;
+            const title = document.getElementById('note-input-title').value.trim();
+            if (!title) return;
+
+            const payload = {
+                title,
+                tag: document.getElementById('note-input-tag').value,
+                content: document.getElementById('note-input-content').value.trim(),
+                videoUrl: document.getElementById('note-input-video').value.trim(),
+                updatedAt: getTodayDateStr()
+            };
+
+            if (editId) {
+                const idx = notes.findIndex(n => n.id === editId);
+                if (idx !== -1) {
+                    notes[idx] = { ...notes[idx], ...payload };
+                }
+                showToast('メモ・動画を更新しました！');
+            } else {
+                notes.push({
+                    id: 'note_' + Date.now(),
+                    ...payload
+                });
+                showToast('メモ・動画を追加しました！');
+            }
+
+            saveNotesData();
+            closeModal('note-modal');
+            renderNotesSection();
+            lucide.createIcons();
+        }
+
+        function deleteCurrentNote() {
+            const editId = document.getElementById('edit-note-id').value;
+            if (!editId) return;
+            const note = notes.find(n => n.id === editId);
+            showConfirmDialog(`「${note ? note.title : 'このメモ'}」を削除しますか？`, () => {
+                notes = notes.filter(n => n.id !== editId);
+                saveNotesData();
+                closeModal('note-modal');
+                renderNotesSection();
+                lucide.createIcons();
+                showToast('メモを削除しました');
+            });
+        }
+
+        // ==========================================
+        // 7. 種目記録ポップアップ＆ストップウォッチ
+        // ==========================================
+        function openWorkoutModal(exerciseId) {
+            currentWorkoutExerciseId = exerciseId;
+            const ex = exercises.find(e => e.id === exerciseId);
+            if (!ex) return;
+
+            // 動画プレーヤー状態リセット
+            document.getElementById('wm-video-box').classList.add('hidden');
+            document.getElementById('wm-video-iframe').src = '';
+
+            // 入力値に前回記録をプリセット
+            const exLogs = logs.filter(l => l.exerciseId === ex.id);
+            const lastLog = exLogs.length > 0 ? exLogs[exLogs.length - 1] : null;
+            document.getElementById('wm-weight').value = lastLog && lastLog.weight !== '' ? lastLog.weight : '40';
+            document.getElementById('wm-reps').value = lastLog && lastLog.reps ? lastLog.reps : '10';
+            document.getElementById('wm-memo').value = '';
+
+            renderWorkoutModalContent(exerciseId);
+            openModal('workout-modal');
+            lucide.createIcons();
+        }
+
+        function closeWorkoutModal() {
+            document.getElementById('wm-video-iframe').src = '';
+            closeModal('workout-modal');
+            currentWorkoutExerciseId = null;
+        }
+
+        function renderWorkoutModalContent(exerciseId) {
+            const ex = exercises.find(e => e.id === exerciseId);
+            if (!ex) return;
+
+            const cat = ex.category || '全身';
+            const iconBadge = document.getElementById('wm-icon-badge');
+            iconBadge.className = `w-11 h-11 rounded-2xl ${getCategoryBadgeStyle(cat)} flex items-center justify-center shrink-0`;
+            iconBadge.innerHTML = getCategorySvg(cat);
+
+            const catBadge = document.getElementById('wm-category-badge');
+            catBadge.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getCategoryBadgeStyle(cat)}`;
+            catBadge.textContent = cat;
+
+            const prText = calculateExercisePR(ex);
+            document.getElementById('wm-pr-badge').textContent = `🏆 ${prText ? prText : 'PR: 記録なし'}`;
+            document.getElementById('wm-title').textContent = ex.name;
+
+            // 紐づけた参考動画バーの表示制御
+            const quickVideoBar = document.getElementById('wm-quick-video-bar');
+            const videoUrl = (ex.videoUrl || '').trim();
+            if (videoUrl) {
+                quickVideoBar.classList.remove('hidden');
+                document.getElementById('wm-video-link').href = videoUrl;
+            } else {
+                quickVideoBar.classList.add('hidden');
+            }
+
+            // 目標セット進捗バー
+            const todayStr = getTodayDateStr();
+            const todaySets = logs.filter(l => l.exerciseId === ex.id && l.date === todayStr).length;
+            const targetSets = Number(ex.targetSets) || 3;
+            const pct = Math.min(100, Math.round((todaySets / targetSets) * 100));
+
+            document.getElementById('wm-progress-text').textContent = todaySets >= targetSets
+                ? `✨ ${todaySets} / ${targetSets} セット（目標達成！）`
+                : `${todaySets} / ${targetSets} セット`;
+            const barEl = document.getElementById('wm-progress-bar');
+            barEl.style.width = `${pct}%`;
+            barEl.className = `h-full rounded-full transition-all duration-300 ${todaySets >= targetSets ? 'bg-emerald-500' : 'bg-indigo-600'}`;
+
+            // コツ表示
+            const tipsSec = document.getElementById('wm-tips-section');
+            if (ex.tips && ex.tips.trim()) {
+                tipsSec.classList.remove('hidden');
+                document.getElementById('wm-tips-text').textContent = ex.tips;
+            } else {
+                tipsSec.classList.add('hidden');
+            }
+
+            // 入力欄（ウェイト vs 自重・時間）
+            const weightContainer = document.getElementById('wm-weight-container');
+            const inputsGrid = document.getElementById('wm-inputs-grid');
+            if (ex.type === 'weight') {
+                weightContainer.classList.remove('hidden');
+                inputsGrid.className = 'grid grid-cols-2 gap-3';
+            } else {
+                weightContainer.classList.add('hidden');
+                inputsGrid.className = 'grid grid-cols-1 gap-3';
+            }
+            document.getElementById('wm-unit-label').textContent = `${ex.unit === '秒' || ex.unit === '分' ? '時間' : '回数'} (${ex.unit || '回'})`;
+
+            // 直近履歴リスト
+            const recentEl = document.getElementById('wm-recent-history');
+            const exLogs = logs.filter(l => l.exerciseId === ex.id).slice().reverse().slice(0, 12);
+            if (exLogs.length === 0) {
+                recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-[#f1efe9] rounded-2xl">まだ記録がありません。最初の1セットを記録しましょう！</p>`;
+            } else {
+                recentEl.innerHTML = '';
+                exLogs.forEach(log => {
+                    const recordText = log.weight !== null && log.weight !== undefined && log.weight !== ''
+                        ? `${log.weight}kg × ${log.reps}${log.unit || '回'}`
+                        : `${log.reps}${log.unit || '回'}`;
+                    const hasMemo = Boolean(log.memo && log.memo.trim());
+
+                    const row = document.createElement('div');
+                    row.className = 'bg-white rounded-xl px-3.5 py-2.5 border border-stone-200/90';
+                    row.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 cursor-pointer" onclick="toggleMemoAccordion(this)">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-[11px] font-bold text-slate-400 shrink-0">${formatDisplayDate(log.date)}</span>
+                                <span class="text-sm font-extrabold text-slate-800">${recordText}</span>
+                                ${hasMemo ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 shrink-0">メモ</span>` : ''}
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); deleteLog('${log.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 transition cursor-pointer" title="削除">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="memo-drawer hidden mt-1.5 pt-1.5 border-t border-stone-100 text-xs text-slate-600">
+                            ${hasMemo ? `📝 ${escapeHtml(log.memo)}` : '<span class="text-slate-400">メモはありません</span>'}
+                        </div>
+                    `;
+                    recentEl.appendChild(row);
+                });
+            }
+        }
+
+        function toggleInlineVideoPlayer() {
+            const ex = exercises.find(e => e.id === currentWorkoutExerciseId);
+            if (!ex || !ex.videoUrl) return;
+
+            const box = document.getElementById('wm-video-box');
+            const embedContainer = document.getElementById('wm-video-embed-container');
+            const iframe = document.getElementById('wm-video-iframe');
+
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                const embedUrl = extractYouTubeEmbedUrl(ex.videoUrl);
+                if (embedUrl) {
+                    embedContainer.classList.remove('hidden');
+                    iframe.src = embedUrl;
+                } else {
+                    embedContainer.classList.add('hidden');
+                    iframe.src = '';
+                }
+            } else {
+                box.classList.add('hidden');
+                iframe.src = '';
+            }
+        }
+
+        function adjustInputValue(inputId, delta) {
+            const input = document.getElementById(inputId);
+            const current = parseFloat(input.value) || 0;
+            const next = Math.max(0, Math.round((current + delta) * 10) / 10);
+            input.value = next;
+        }
+
+        function recordSet() {
+            const ex = exercises.find(e => e.id === currentWorkoutExerciseId);
+            if (!ex) return;
+
+            const weightVal = ex.type === 'weight' ? parseFloat(document.getElementById('wm-weight').value) : '';
+            const repsVal = parseInt(document.getElementById('wm-reps').value, 10);
+            const memoVal = document.getElementById('wm-memo').value.trim();
+
+            if (!repsVal || repsVal <= 0) {
+                showToast('回数または時間を1以上で入力してください');
+                return;
+            }
+            if (ex.type === 'weight' && (isNaN(weightVal) || weightVal < 0)) {
+                showToast('重量を正しく入力してください');
+                return;
+            }
+
+            const newLog = {
+                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                date: getTodayDateStr(),
+                time: getCurrentTimeStr(),
+                exerciseId: ex.id,
+                exerciseName: ex.name,
+                category: ex.category || '全身',
+                weight: ex.type === 'weight' ? weightVal : '',
+                reps: repsVal,
+                unit: ex.unit || '回',
+                memo: memoVal
+            };
+
+            logs.push(newLog);
+            saveLogsData();
+
+            // メモ欄のみクリア
+            document.getElementById('wm-memo').value = '';
+
+            renderAll();
+            renderWorkoutModalContent(ex.id);
+            lucide.createIcons();
+
+            const label = ex.type === 'weight' ? `${weightVal}kg × ${repsVal}${ex.unit}` : `${repsVal}${ex.unit}`;
+            showToast(`「${ex.name}」${label} を記録しました！`);
+        }
+
+        // ストップウォッチ制御
+        function updateStopwatchDisplay() {
+            const mins = String(Math.floor(swSeconds / 60)).padStart(2, '0');
+            const secs = String(swSeconds % 60).padStart(2, '0');
+            document.getElementById('stopwatch-display').textContent = `${mins}:${secs}`;
+        }
+
+        function startStopwatch() {
+            if (swInterval) return;
+            swInterval = setInterval(() => {
+                swSeconds++;
+                updateStopwatchDisplay();
+            }, 1000);
+        }
+
+        function stopStopwatch() {
+            if (swInterval) {
+                clearInterval(swInterval);
+                swInterval = null;
+            }
+        }
+
+        function resetStopwatch() {
+            stopStopwatch();
+            swSeconds = 0;
+            updateStopwatchDisplay();
+        }
+
+        // ==========================================
+        // 8. 種目の追加・編集・削除
+        // ==========================================
+        function openNewExerciseModal(defaultCat = '胸') {
+            document.getElementById('edit-exercise-id').value = '';
+            document.getElementById('add-modal-title').textContent = '新しい種目を追加';
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-type').value = 'weight';
+            document.getElementById('input-unit').value = '回';
+            document.getElementById('input-category').value = defaultCat && defaultCat !== 'すべて' ? defaultCat : '胸';
+            document.getElementById('input-target-sets').value = '3';
+            document.getElementById('input-tips').value = '';
+            document.getElementById('input-video').value = '';
+            document.getElementById('delete-exercise-btn').classList.add('hidden');
+
+            updateAddModalIconPreview();
+            openModal('add-modal');
+            lucide.createIcons();
+        }
+
+        function openEditCurrentExercise() {
+            const ex = exercises.find(e => e.id === currentWorkoutExerciseId);
+            if (!ex) return;
+
+            closeWorkoutModal();
+
+            document.getElementById('edit-exercise-id').value = ex.id;
+            document.getElementById('add-modal-title').textContent = '種目を編集';
+            document.getElementById('input-name').value = ex.name;
+            document.getElementById('input-type').value = ex.type || 'weight';
+            document.getElementById('input-unit').value = ex.unit || '回';
+            document.getElementById('input-category').value = ex.category || '全身';
+            document.getElementById('input-target-sets').value = ex.targetSets || 3;
+            document.getElementById('input-tips').value = ex.tips || '';
+            document.getElementById('input-video').value = ex.videoUrl || '';
+            document.getElementById('delete-exercise-btn').classList.remove('hidden');
+
+            updateAddModalIconPreview();
+            openModal('add-modal');
+            lucide.createIcons();
+        }
+
+        function updateAddModalIconPreview() {
+            const cat = document.getElementById('input-category').value || '全身';
+            const preview = document.getElementById('add-modal-preview-icon');
+            preview.className = `w-9 h-9 rounded-xl ${getCategoryBadgeStyle(cat)} flex items-center justify-center`;
+            preview.innerHTML = getCategorySvg(cat);
+        }
+
+        function saveExercise(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-exercise-id').value;
+            const name = document.getElementById('input-name').value.trim();
+            if (!name) return;
+
+            const payload = {
+                name,
+                type: document.getElementById('input-type').value,
+                unit: document.getElementById('input-unit').value,
+                category: document.getElementById('input-category').value,
+                targetSets: parseInt(document.getElementById('input-target-sets').value, 10) || 3,
+                tips: document.getElementById('input-tips').value.trim(),
+                videoUrl: document.getElementById('input-video').value.trim()
+            };
+
+            if (editId) {
+                const idx = exercises.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    exercises[idx] = { ...exercises[idx], ...payload };
+                }
+                showToast(`「${name}」を更新しました！`);
+            } else {
+                exercises.push({
+                    id: 'ex_' + Date.now(),
+                    ...payload
+                });
+                showToast(`「${name}」を追加しました！`);
+            }
+
+            saveExercisesData();
+            closeModal('add-modal');
+            renderAll();
+        }
+
+        function deleteCurrentExercise() {
+            const editId = document.getElementById('edit-exercise-id').value;
+            if (!editId) return;
+            const ex = exercises.find(item => item.id === editId);
+            showConfirmDialog(`「${ex ? ex.name : 'この種目'}」を削除しますか？（過去の記録履歴はカレンダーに残ります）`, () => {
+                exercises = exercises.filter(item => item.id !== editId);
+                saveExercisesData();
+                closeModal('add-modal');
+                renderAll();
+                showToast('種目を削除しました');
+            });
+        }
+
+        // ==========================================
+        // 9. バックアップ・復元＆スプレッドシート連携
+        // ==========================================
+        function exportBackupData() {
+            const payload = {
+                appName: 'ぬーちの筋トレ記録',
+                exportedAt: new Date().toISOString(),
+                exercises: exercises,
+                logs: logs,
+                recoveryDays: recoveryDays,
+                notes: notes,
+                gasUrl: localStorage.getItem(STORAGE_KEYS.GAS_URL) || '',
+                gasSecret: localStorage.getItem(STORAGE_KEYS.GAS_SECRET) || ''
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = getTodayDateStr().replace(/-/g, '');
+            a.href = url;
+            a.download = `nuchi_workout_backup_${dateStamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('バックアップファイルを保存しました！');
+        }
+
+        function importBackupData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.exercises) && Array.isArray(data.logs)) {
+                        showConfirmDialog('現在のデータをバックアップファイルの内容で上書き復元しますか？', () => {
+                            exercises = data.exercises;
+                            logs = data.logs;
+                            recoveryDays = data.recoveryDays && typeof data.recoveryDays === 'object' ? data.recoveryDays : {};
+                            notes = Array.isArray(data.notes) ? data.notes : [...DEFAULT_NOTES];
+                            saveExercisesData();
+                            saveLogsData();
+                            saveRecoveryData();
+                            saveNotesData();
+                            if (data.gasUrl) {
+                                localStorage.setItem(STORAGE_KEYS.GAS_URL, data.gasUrl);
+                                document.getElementById('gas-url-input').value = data.gasUrl;
+                            }
+                            if (data.gasSecret) {
+                                localStorage.setItem(STORAGE_KEYS.GAS_SECRET, data.gasSecret);
+                                document.getElementById('gas-secret-input').value = data.gasSecret;
+                            }
+                            closeModal('settings-modal');
+                            renderAll();
+                            showToast('バックアップからデータを復元しました！');
+                        });
+                    } else {
+                        showToast('有効なバックアップファイルではありません');
+                    }
+                } catch (err) {
+                    showToast('ファイルの読み込みに失敗しました');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function saveGasUrl() {
+            const url = document.getElementById('gas-url-input').value.trim();
+            const secret = document.getElementById('gas-secret-input').value.trim();
+            localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+            localStorage.setItem(STORAGE_KEYS.GAS_SECRET, secret);
+            if (url) {
+                updateCloudSyncStatus(secret ? '連携済み(🔒保護)' : '連携済み', 'bg-emerald-100 text-emerald-800');
+                syncAllToGoogleSheet(true);
+            } else {
+                updateCloudSyncStatus('未連携', 'bg-stone-100 text-slate-500');
+                showToast('連携設定を解除しました');
+            }
+        }
+
+        let _cloudSyncTimer = null;
+        function scheduleCloudSync() {
+            const gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+            if (!gasUrl) return;
+            clearTimeout(_cloudSyncTimer);
+            updateCloudSyncStatus('同期待機中...', 'bg-amber-100 text-amber-800');
+            _cloudSyncTimer = setTimeout(() => {
+                syncAllToGoogleSheet(false);
+            }, 1200);
+        }
+
+        function buildFullDatabasePayload() {
+            const secretKey = localStorage.getItem(STORAGE_KEYS.GAS_SECRET) || '';
+            return {
+                action: 'syncAll',
+                secretKey: secretKey,
+                appName: 'ぬーちの筋トレ記録',
+                syncedAt: new Date().toISOString(),
+                exercises: exercises,
+                logs: logs,
+                recoveryDays: recoveryDays,
+                notes: notes
+            };
+        }
+
+        function syncAllToGoogleSheet(showFeedback = false) {
+            const gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+            if (!gasUrl) {
+                if (showFeedback) showToast('先にGASのウェブアプリURLを入力して保存してください');
+                return;
+            }
+
+            updateCloudSyncStatus('同期中...', 'bg-indigo-100 text-indigo-800');
+            const payload = buildFullDatabasePayload();
+
+            fetch(gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                updateCloudSyncStatus(`同期完了 (${getCurrentTimeStr()})`, 'bg-emerald-100 text-emerald-800');
+                if (showFeedback) {
+                    showToast('全4シートをスプレッドシートへ同期しました！');
+                }
+            })
+            .catch(err => {
+                console.warn('GAS同期エラー:', err);
+                updateCloudSyncStatus('同期エラー', 'bg-rose-100 text-rose-700');
+                if (showFeedback) {
+                    showToast('スプレッドシートへの送信に失敗しました');
+                }
+            });
+        }
+
+        function restoreFromGoogleSheet() {
+            const gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+            if (!gasUrl) {
+                showToast('先にGASのウェブアプリURLを入力して保存してください');
+                return;
+            }
+
+            showConfirmDialog('スプレッドシートに保存されている最新データで、現在のアプリデータを上書き復元しますか？', () => {
+                updateCloudSyncStatus('読み込み中...', 'bg-indigo-100 text-indigo-800');
+                const secretKey = localStorage.getItem(STORAGE_KEYS.GAS_SECRET) || '';
+                const sep = gasUrl.includes('?') ? '&' : '?';
+                const fetchUrl = `${gasUrl}${sep}action=loadAll&secretKey=${encodeURIComponent(secretKey)}`;
+
+                fetch(fetchUrl)
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTPエラー: ' + res.status);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data && data.status === 'unauthorized') {
+                            updateCloudSyncStatus('合言葉エラー', 'bg-rose-100 text-rose-700');
+                            showToast('合言葉が一致しません！設定画面の合言葉を確認してください');
+                            return;
+                        }
+                        if (data && data.status === 'success' && Array.isArray(data.exercises) && Array.isArray(data.logs)) {
+                            exercises = data.exercises.length > 0 ? data.exercises : [...DEFAULT_EXERCISES];
+                            logs = data.logs;
+                            recoveryDays = data.recoveryDays && typeof data.recoveryDays === 'object' ? data.recoveryDays : {};
+                            notes = Array.isArray(data.notes) ? data.notes : [...DEFAULT_NOTES];
+
+                            localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
+                            localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+                            localStorage.setItem(STORAGE_KEYS.RECOVERY, JSON.stringify(recoveryDays));
+                            localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+
+                            updateCloudSyncStatus(`復元完了 (${getCurrentTimeStr()})`, 'bg-emerald-100 text-emerald-800');
+                            closeModal('settings-modal');
+                            renderAll();
+                            showToast('スプレッドシートから全データを復元しました！');
+                        } else {
+                            updateCloudSyncStatus('復元失敗', 'bg-rose-100 text-rose-700');
+                            showToast('有効なデータが見つかりませんでした（一度クラウド送信を実行してください）');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('GAS読み込みエラー:', err);
+                        updateCloudSyncStatus('通信エラー', 'bg-rose-100 text-rose-700');
+                        showToast('読み込みに失敗しました。GASが最新コードか確認してください');
+                    });
+            });
+        }
+
+        // ==========================================
+        // 10. モーダル共通制御＆初期化
+        // ==========================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // 背景タップでモーダルを閉じる
+        ['workout-modal', 'add-modal', 'settings-modal', 'note-modal'].forEach(modalId => {
+            document.getElementById(modalId).addEventListener('click', (e) => {
+                if (e.target.id === modalId) {
+                    if (modalId === 'workout-modal') {
+                        closeWorkoutModal();
+                    } else {
+                        closeModal(modalId);
+                    }
+                }
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
