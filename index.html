@@ -759,13 +759,31 @@
             return `${y}-${m}-${d}`;
         }
 
+        function normalizeDateStr(raw) {
+            if (!raw) return '';
+            const s = String(raw).trim().replace(/\//g, '-');
+            const match = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (match) {
+                return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+            }
+            const parsed = new Date(raw);
+            if (!isNaN(parsed.getTime())) {
+                const y = parsed.getFullYear();
+                const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                const d = String(parsed.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            return s;
+        }
+
         function getCurrentTimeStr() {
             const now = new Date();
             return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         }
 
         function formatDisplayDate(dateStr) {
-            const parts = dateStr.split('-');
+            const norm = normalizeDateStr(dateStr);
+            const parts = norm.split('-');
             if (parts.length !== 3) return dateStr;
             const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
             const days = ['日', '月', '火', '水', '木', '金', '土'];
@@ -842,10 +860,15 @@
                 exercises = savedEx ? JSON.parse(savedEx) : [...DEFAULT_EXERCISES];
 
                 const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-                logs = savedLogs ? JSON.parse(savedLogs) : [];
+                logs = savedLogs ? JSON.parse(savedLogs).map(l => ({ ...l, date: normalizeDateStr(l.date) })) : [];
 
                 const savedRecovery = localStorage.getItem(STORAGE_KEYS.RECOVERY);
-                recoveryDays = savedRecovery ? JSON.parse(savedRecovery) : {};
+                const rawRec = savedRecovery ? JSON.parse(savedRecovery) : {};
+                recoveryDays = {};
+                Object.keys(rawRec).forEach(k => {
+                    const nk = normalizeDateStr(k);
+                    if (nk) recoveryDays[nk] = rawRec[k];
+                });
 
                 const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
                 notes = savedNotes ? JSON.parse(savedNotes) : [...DEFAULT_NOTES];
@@ -960,7 +983,7 @@
         }
 
         function calculateWeeklyStreak() {
-            const dates = new Set([...logs.map(l => l.date), ...Object.keys(recoveryDays)]);
+            const dates = new Set([...logs.map(l => normalizeDateStr(l.date)), ...Object.keys(recoveryDays).map(normalizeDateStr)]);
             if (dates.size === 0) return 0;
             let streak = 0;
             const now = new Date();
@@ -973,6 +996,7 @@
                 let hasWorkoutInWeek = false;
                 for (const dStr of dates) {
                     const parts = dStr.split('-');
+                    if (parts.length !== 3) continue;
                     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
                     if (d >= weekStart && d <= weekEnd) {
                         hasWorkoutInWeek = true;
@@ -1007,7 +1031,7 @@
 
         function renderSummary() {
             const todayStr = getTodayDateStr();
-            const todayLogs = logs.filter(l => l.date === todayStr);
+            const todayLogs = logs.filter(l => normalizeDateStr(l.date) === todayStr);
             const uniqueExIds = new Set(todayLogs.map(l => l.exerciseId));
             let totalVolume = 0;
             todayLogs.forEach(l => {
@@ -1087,7 +1111,7 @@
             listEl.innerHTML = '';
             filtered.forEach(ex => {
                 const cat = ex.category || '全身';
-                const todayCount = logs.filter(l => l.exerciseId === ex.id && l.date === todayStr).length;
+                const todayCount = logs.filter(l => l.exerciseId === ex.id && normalizeDateStr(l.date) === todayStr).length;
                 const targetSets = Number(ex.targetSets) || 3;
                 const pct = Math.min(100, Math.round((todayCount / targetSets) * 100));
                 const isDone = todayCount >= targetSets;
@@ -1247,7 +1271,7 @@
                 : '今週最初のトレーニングを記録しよう！';
 
             const monthPrefix = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-`;
-            const activeDaysInMonth = new Set(logs.filter(l => l.date.startsWith(monthPrefix)).map(l => l.date)).size;
+            const activeDaysInMonth = new Set(logs.filter(l => normalizeDateStr(l.date).startsWith(monthPrefix)).map(l => normalizeDateStr(l.date))).size;
             const monthlyGoal = 12;
             const goalPct = Math.min(100, Math.round((activeDaysInMonth / monthlyGoal) * 100));
 
@@ -1273,7 +1297,7 @@
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayLogs = logs.filter(l => l.date === dateStr);
+                const dayLogs = logs.filter(l => normalizeDateStr(l.date) === dateStr);
                 const setCount = dayLogs.length;
                 const recType = recoveryDays[dateStr] || null;
 
@@ -1341,7 +1365,7 @@
                 : `${formatDisplayDate(selectedCalendarDateStr)} の履歴`;
 
             const container = document.getElementById('calendar-history-list');
-            const dayLogs = logs.filter(l => l.date === selectedCalendarDateStr);
+            const dayLogs = logs.filter(l => normalizeDateStr(l.date) === selectedCalendarDateStr);
             const recType = recoveryDays[selectedCalendarDateStr] || null;
 
             container.innerHTML = '';
@@ -1699,7 +1723,7 @@
 
             // 目標セット進捗バー
             const todayStr = getTodayDateStr();
-            const todaySets = logs.filter(l => l.exerciseId === ex.id && l.date === todayStr).length;
+            const todaySets = logs.filter(l => l.exerciseId === ex.id && normalizeDateStr(l.date) === todayStr).length;
             const targetSets = Number(ex.targetSets) || 3;
             const pct = Math.min(100, Math.round((todaySets / targetSets) * 100));
 
@@ -2005,8 +2029,14 @@
                     if (Array.isArray(data.exercises) && Array.isArray(data.logs)) {
                         showConfirmDialog('現在のデータをバックアップファイルの内容で上書き復元しますか？', () => {
                             exercises = data.exercises;
-                            logs = data.logs;
-                            recoveryDays = data.recoveryDays && typeof data.recoveryDays === 'object' ? data.recoveryDays : {};
+                            logs = data.logs.map(l => ({ ...l, date: normalizeDateStr(l.date) }));
+                            recoveryDays = {};
+                            if (data.recoveryDays && typeof data.recoveryDays === 'object') {
+                                Object.keys(data.recoveryDays).forEach(k => {
+                                    const nk = normalizeDateStr(k);
+                                    if (nk) recoveryDays[nk] = data.recoveryDays[k];
+                                });
+                            }
                             notes = Array.isArray(data.notes) ? data.notes : [...DEFAULT_NOTES];
                             saveExercisesData();
                             saveLogsData();
@@ -2131,9 +2161,23 @@
                         }
                         if (data && data.status === 'success' && Array.isArray(data.exercises) && Array.isArray(data.logs)) {
                             exercises = data.exercises.length > 0 ? data.exercises : [...DEFAULT_EXERCISES];
-                            logs = data.logs;
-                            recoveryDays = data.recoveryDays && typeof data.recoveryDays === 'object' ? data.recoveryDays : {};
-                            notes = Array.isArray(data.notes) ? data.notes : [...DEFAULT_NOTES];
+                            logs = data.logs.map(l => ({
+                                ...l,
+                                date: normalizeDateStr(l.date)
+                            }));
+
+                            recoveryDays = {};
+                            if (data.recoveryDays && typeof data.recoveryDays === 'object') {
+                                Object.keys(data.recoveryDays).forEach(k => {
+                                    const nk = normalizeDateStr(k);
+                                    if (nk) recoveryDays[nk] = data.recoveryDays[k];
+                                });
+                            }
+
+                            notes = Array.isArray(data.notes) ? data.notes.map(n => ({
+                                ...n,
+                                updatedAt: normalizeDateStr(n.updatedAt)
+                            })) : [...DEFAULT_NOTES];
 
                             localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
                             localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
@@ -2143,7 +2187,7 @@
                             updateCloudSyncStatus(`復元完了 (${getCurrentTimeStr()})`, 'bg-emerald-100 text-emerald-800');
                             closeModal('settings-modal');
                             renderAll();
-                            showToast('スプレッドシートから全データを復元しました！');
+                            showToast(`スプレッドシートから復元完了！（履歴${logs.length}件）`);
                         } else {
                             updateCloudSyncStatus('復元失敗', 'bg-rose-100 text-rose-700');
                             showToast('有効なデータが見つかりませんでした（一度クラウド送信を実行してください）');
