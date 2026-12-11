@@ -23,6 +23,12 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Android等のブラウザ標準date入力欄のはみ出し防止 */
+        input[type="date"] {
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
         @keyframes modalPop {
             0% { opacity: 0; transform: scale(0.95) translateY(8px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -307,18 +313,18 @@
 
     <!-- ==================== モーダル1：種目記録ポップアップ（ストップウォッチ内蔵） ==================== -->
     <div id="workout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-[#faf9f6] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-300/80 modal-animate">
+        <div class="bg-[#faf9f6] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-2xl border border-stone-300/80 modal-animate">
             <!-- モーダルヘッダー -->
-            <div class="sticky top-0 z-10 bg-[#faf9f6]/95 backdrop-blur-md px-5 py-4 border-b border-stone-200 flex items-start justify-between gap-2">
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
+            <div class="sticky top-0 z-10 bg-[#faf9f6]/95 backdrop-blur-md px-4 sm:px-5 py-3.5 sm:py-4 border-b border-stone-200 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="wm-category-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700">胸</span>
                         <span id="wm-calc-mode-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">片方入力 → 合計自動計算</span>
                         <span id="wm-last-record" class="text-[11px] font-bold text-slate-500">前回: なし</span>
                     </div>
-                    <h2 id="wm-title" class="text-lg font-extrabold text-slate-800 mt-1">ベンチプレス</h2>
+                    <h2 id="wm-title" class="text-lg font-extrabold text-slate-800 mt-1 truncate">ベンチプレス</h2>
                 </div>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="editCurrentExercise()" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-stone-200/60 transition cursor-pointer" title="種目設定を編集">
                         <i data-lucide="pencil" class="w-4 h-4"></i>
                     </button>
@@ -328,7 +334,7 @@
                 </div>
             </div>
 
-            <div class="p-5 space-y-4">
+            <div class="p-4 sm:p-5 space-y-4">
                 <!-- フォームのコツ＆YouTube開閉 -->
                 <div id="wm-tips-box" class="bg-[#f1efe9] rounded-2xl p-3 border border-stone-300/60 space-y-2">
                     <div class="flex items-start gap-2">
@@ -358,39 +364,39 @@
                 </div>
 
                 <!-- 記録入力フォーム -->
-                <div class="bg-white rounded-2xl p-4 border border-stone-300/80 shadow-xs space-y-3.5">
-                    <!-- 実施日選択（後から過去日登録にも対応） -->
-                    <div class="flex items-center justify-between gap-2 bg-[#f1efe9] px-3 py-2 rounded-xl border border-stone-300/70">
-                        <label for="wm-date" class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 shrink-0">
-                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-600"></i>
-                            <span>実施日</span>
-                        </label>
-                        <div class="flex items-center gap-1.5">
-                            <input type="date" id="wm-date" onchange="onWorkoutDateChange()" class="bg-white px-2.5 py-1 rounded-lg border border-stone-300/80 text-xs font-extrabold text-slate-800 outline-none focus:border-indigo-500">
-                            <button type="button" onclick="resetWorkoutDateToToday()" id="wm-date-today-btn" class="hidden px-2 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold hover:bg-indigo-200 transition cursor-pointer">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-300/80 shadow-xs space-y-3.5">
+                    <!-- 実施日選択（Android等の狭い画面でも見切れないレスポンシブ設計） -->
+                    <div class="bg-[#f1efe9] px-3 py-2 rounded-xl border border-stone-300/70 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="wm-date" class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 shrink-0">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <span>実施日</span>
+                            </label>
+                            <button type="button" onclick="resetWorkoutDateToToday()" id="wm-date-today-btn" class="hidden px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[11px] font-extrabold hover:bg-indigo-200 transition cursor-pointer shrink-0">
                                 今日に戻す
                             </button>
                         </div>
+                        <input type="date" id="wm-date" onchange="onWorkoutDateChange()" class="w-full bg-white px-2.5 py-1.5 rounded-lg border border-stone-300/80 text-xs font-extrabold text-slate-800 outline-none focus:border-indigo-500">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3" id="wm-inputs-grid">
+                    <div class="grid grid-cols-2 gap-2.5 sm:gap-3" id="wm-inputs-grid">
                         <!-- 重量入力（ウェイト種目のみ表示） -->
-                        <div id="wm-weight-group" class="space-y-1">
-                            <label id="wm-weight-label" class="text-[11px] font-extrabold text-slate-500 block text-center">重量 (kg)</label>
+                        <div id="wm-weight-group" class="space-y-1 min-w-0">
+                            <label id="wm-weight-label" class="text-[11px] font-extrabold text-slate-500 block text-center truncate">重量 (kg)</label>
                             <div class="flex items-center justify-between bg-[#f1efe9] rounded-xl p-1 border border-stone-300/70">
-                                <button type="button" onclick="adjustInputValue('wm-weight', -2.5)" class="w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer">-</button>
-                                <input type="number" id="wm-weight" step="0.5" min="0" value="40" oninput="updateWeightCalculationPreview()" class="w-16 text-center bg-transparent font-extrabold text-lg text-slate-800 focus:outline-none">
-                                <button type="button" onclick="adjustInputValue('wm-weight', 2.5)" class="w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer">+</button>
+                                <button type="button" onclick="adjustInputValue('wm-weight', -2.5)" class="w-8 sm:w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer shrink-0">-</button>
+                                <input type="number" id="wm-weight" step="0.5" min="0" value="40" oninput="updateWeightCalculationPreview()" class="w-full min-w-0 text-center bg-transparent font-extrabold text-base sm:text-lg text-slate-800 focus:outline-none">
+                                <button type="button" onclick="adjustInputValue('wm-weight', 2.5)" class="w-8 sm:w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer shrink-0">+</button>
                             </div>
                         </div>
 
                         <!-- 回数・時間入力 -->
-                        <div id="wm-reps-group" class="space-y-1">
-                            <label id="wm-reps-label" class="text-[11px] font-extrabold text-slate-500 block text-center">回数 (回)</label>
+                        <div id="wm-reps-group" class="space-y-1 min-w-0">
+                            <label id="wm-reps-label" class="text-[11px] font-extrabold text-slate-500 block text-center truncate">回数 (回)</label>
                             <div class="flex items-center justify-between bg-[#f1efe9] rounded-xl p-1 border border-stone-300/70">
-                                <button type="button" onclick="adjustInputValue('wm-reps', -1)" class="w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer">-</button>
-                                <input type="number" id="wm-reps" step="1" min="1" value="10" class="w-16 text-center bg-transparent font-extrabold text-lg text-slate-800 focus:outline-none">
-                                <button type="button" onclick="adjustInputValue('wm-reps', 1)" class="w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer">+</button>
+                                <button type="button" onclick="adjustInputValue('wm-reps', -1)" class="w-8 sm:w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer shrink-0">-</button>
+                                <input type="number" id="wm-reps" step="1" min="1" value="10" class="w-full min-w-0 text-center bg-transparent font-extrabold text-base sm:text-lg text-slate-800 focus:outline-none">
+                                <button type="button" onclick="adjustInputValue('wm-reps', 1)" class="w-8 sm:w-9 h-9 rounded-lg bg-white text-slate-700 font-extrabold shadow-2xs active:scale-95 transition cursor-pointer shrink-0">+</button>
                             </div>
                         </div>
                     </div>
@@ -399,15 +405,15 @@
                     <div id="wm-calc-preview-box" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-xl p-3 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
-                                <i data-lucide="calculator" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <i data-lucide="calculator" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
                                 <span>合計負荷（自動計算）</span>
                             </span>
-                            <span id="wm-calc-total-display" class="text-base font-extrabold text-indigo-700">10 kg</span>
+                            <span id="wm-calc-total-display" class="text-base font-extrabold text-indigo-700 shrink-0">10 kg</span>
                         </div>
-                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                             <span id="wm-calc-formula-text" class="font-bold text-indigo-700/80">片側 5kg × 2 = 10kg</span>
                             <!-- スミスマシン時のみバー重量の微調整欄を表示 -->
-                            <div id="wm-bar-weight-adjuster" class="hidden flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-indigo-200">
+                            <div id="wm-bar-weight-adjuster" class="hidden flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-indigo-200 shrink-0">
                                 <span class="font-extrabold text-slate-600">バー:</span>
                                 <input type="number" id="wm-bar-weight-input" step="0.5" min="0" value="10" oninput="onModalBarWeightChange()" class="w-11 text-center font-extrabold text-slate-800 bg-transparent outline-none">
                                 <span class="font-bold text-slate-500">kg</span>
@@ -656,17 +662,26 @@
                         <input type="text" id="gas-secret-input" placeholder="GASの SECRET_KEY と同じ文字を入力" class="w-full px-3 py-2 rounded-xl bg-[#f1efe9] border border-stone-300 text-xs font-bold focus:outline-none focus:border-indigo-500">
                     </div>
                     <button type="button" onclick="saveGasUrl()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition cursor-pointer">
-                        連携設定を保存して同期する
+                        URLと合言葉を保存する（上書き送信はしない）
                     </button>
 
+                    <!-- 安全ガイド案内ボックス -->
+                    <div class="bg-amber-50/90 border border-amber-200/90 rounded-xl p-2.5 text-[11px] text-amber-900 leading-relaxed space-y-1">
+                        <p class="font-extrabold flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                            <span>データ消失防止ガイド</span>
+                        </p>
+                        <p>・新しい端末や更新直後に<strong>既存データを引き継ぐとき</strong>は、先に右下の<strong>「☁️ スプシから復元」</strong>を押してください。</p>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" onclick="syncAllToSpreadsheet(true)" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <button type="button" onclick="onClickManualCloudUpload()" class="py-2.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer">
                             <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
                             <span>今すぐクラウド送信</span>
                         </button>
-                        <button type="button" onclick="restoreFromSpreadsheet()" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <button type="button" onclick="restoreFromSpreadsheet()" class="py-2.5 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer shadow-2xs">
                             <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
-                            <span>スプシから復元</span>
+                            <span>☁️ スプシから復元</span>
                         </button>
                     </div>
                 </div>
@@ -746,7 +761,8 @@
             RECOVERY: 'nuchi_workout_recovery_v2',
             NOTES: 'nuchi_workout_notes_v2',
             GAS_URL: 'nuchi_workout_gas_url_v2',
-            GAS_SECRET: 'nuchi_workout_gas_secret_v2'
+            GAS_SECRET: 'nuchi_workout_gas_secret_v2',
+            SYNC_INITIALIZED: 'nuchi_workout_sync_initialized_v2'
         };
 
         const DEFAULT_EXERCISES = [
@@ -830,6 +846,7 @@
         let notes = [];
         let gasUrl = '';
         let gasSecret = '';
+        let isSyncInitialized = false; // 復元または明示的送信が完了しているかの安全フラグ
 
         let currentMainTab = 'workout';
         let selectedCategoryFilter = 'すべて';
@@ -939,7 +956,7 @@
         }
 
         // ==========================================
-        // 4. 初期化＆ローカルストレージ管理
+        // 4. 初期化＆ローカルストレージ管理（誤上書き安全装置付き）
         // ==========================================
         function initApp() {
             const savedEx = localStorage.getItem(STORAGE_KEYS.EXERCISES);
@@ -965,6 +982,7 @@
 
             gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
             gasSecret = localStorage.getItem(STORAGE_KEYS.GAS_SECRET) || '';
+            isSyncInitialized = localStorage.getItem(STORAGE_KEYS.SYNC_INITIALIZED) === 'true' || logs.length > 0;
 
             const todayStr = getTodayDateStr();
             selectedCalendarDateStr = todayStr;
@@ -985,12 +1003,21 @@
             localStorage.setItem(STORAGE_KEYS.RECOVERY, JSON.stringify(recoveryDays));
             localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
 
+            // 安全ロック：まだ一度もスプシから復元していない＆履歴が0件の初期状態では自動上書き送信を行わない
             if (triggerCloudSync && gasUrl) {
+                if (!isSyncInitialized && logs.length === 0) {
+                    console.warn('安全ロック作動：スプシからの復元前のため自動上書き送信をスキップしました');
+                    return;
+                }
                 syncAllToSpreadsheet(false);
             }
         }
 
         function saveLogsData() {
+            if (logs.length > 0) {
+                isSyncInitialized = true;
+                localStorage.setItem(STORAGE_KEYS.SYNC_INITIALIZED, 'true');
+            }
             saveAllLocal(true);
         }
 
@@ -2201,7 +2228,7 @@
         }
 
         // ==========================================
-        // 11. Googleスプレッドシート全データ同期＆合言葉保護
+        // 11. Googleスプレッドシート全データ同期＆合言葉保護（安全装置付き）
         // ==========================================
         function openSettingsModal() {
             document.getElementById('gas-url-input').value = gasUrl;
@@ -2246,6 +2273,7 @@
             }
         }
 
+        // URLと合言葉を保存するだけ（既存スプシデータを誤って初期データで上書きしない）
         function saveGasUrl() {
             const urlVal = document.getElementById('gas-url-input').value.trim();
             const secretVal = document.getElementById('gas-secret-input').value.trim();
@@ -2258,10 +2286,39 @@
             updateSyncStatusUI();
 
             if (gasUrl) {
-                syncAllToSpreadsheet(true);
+                if (logs.length === 0) {
+                    showToast('✅ 設定を保存しました！既存データを読み込むには「☁️ スプシから復元」を押してください');
+                } else {
+                    showToast('✅ URLと合言葉を保存しました！（同期ボタンから送受信できます）');
+                }
             } else {
                 showToast('スプレッドシート連携を解除しました');
             }
+        }
+
+        // 手動クラウド送信時の安全確認ロック
+        function onClickManualCloudUpload() {
+            if (!gasUrl) {
+                showToast('先にGASウェブアプリURLを入力して保存してください');
+                return;
+            }
+
+            // 履歴が0件の状態で送信しようとした場合は必ず警告ダイアログを出す
+            if (logs.length === 0) {
+                openConfirmDialog(
+                    '⚠️ 現在アプリ内の筋トレ履歴が「0件（初期状態）」です。このまま送信するとスプレッドシートのデータが初期状態（0件）で上書きされます。本当によろしいですか？（既存データを読み込みたい場合はキャンセルして「☁️ スプシから復元」を押してください）',
+                    () => {
+                        isSyncInitialized = true;
+                        localStorage.setItem(STORAGE_KEYS.SYNC_INITIALIZED, 'true');
+                        syncAllToSpreadsheet(true);
+                    }
+                );
+                return;
+            }
+
+            isSyncInitialized = true;
+            localStorage.setItem(STORAGE_KEYS.SYNC_INITIALIZED, 'true');
+            syncAllToSpreadsheet(true);
         }
 
         async function syncAllToSpreadsheet(showFeedback = false) {
@@ -2298,6 +2355,16 @@
         }
 
         async function restoreFromSpreadsheet() {
+            // 入力欄に最新のURL・合言葉が書かれている場合は自動で取り込む
+            const inputUrl = document.getElementById('gas-url-input').value.trim();
+            const inputSecret = document.getElementById('gas-secret-input').value.trim();
+            if (inputUrl) {
+                gasUrl = inputUrl;
+                gasSecret = inputSecret;
+                localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+                localStorage.setItem(STORAGE_KEYS.GAS_SECRET, gasSecret);
+            }
+
             if (!gasUrl) {
                 showToast('先にGASウェブアプリURLを入力してください');
                 return;
@@ -2337,6 +2404,10 @@
                             updatedAt: normalizeDateStr(n.updatedAt)
                         }));
                     }
+
+                    // 復元完了フラグをONにして自動同期を安全に有効化
+                    isSyncInitialized = true;
+                    localStorage.setItem(STORAGE_KEYS.SYNC_INITIALIZED, 'true');
 
                     saveAllLocal(false);
                     renderAll();
@@ -2423,7 +2494,7 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
-            }, 2600);
+            }, 3200);
         }
 
         function extractYoutubeId(url) {
